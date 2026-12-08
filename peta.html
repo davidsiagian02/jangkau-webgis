@@ -54,6 +54,21 @@
 
       <div class="panel-isi" id="panel-isi">
       <section id="tab-layer" role="tabpanel" data-tabpanel="layer">
+        <fieldset class="cari-box">
+          <legend>Cari &amp; saring sekolah</legend>
+          <div class="cari-wrap">
+            <input id="peta-cari" type="search" placeholder="Contoh: SMP Negeri 14" data-peta-cari autocomplete="off" />
+            <button type="button" class="cari-clear" data-cari-clear hidden aria-label="Hapus pencarian">×</button>
+          </div>
+          <p class="hint cari-info" data-cari-info></p>
+          <ul class="cari-hasil" data-cari-hasil hidden></ul>
+          <div class="jenjang-head">
+            <span class="jenjang-title">Jenjang sekolah</span>
+            <button type="button" class="link-btn" data-jenjang-all>Pilih semua</button>
+          </div>
+          <div data-jenjang-list></div>
+          <p class="hint">Warna SD, SMP, dan SMA mengikuti warna seragamnya. Filter ini tetap tersimpan saat pindah halaman dan dapat diunduh di halaman Data.</p>
+        </fieldset>
         <fieldset>
           <legend>Tempat</legend>
           <label class="check"><input type="checkbox" data-layer-toggle="sekolah" checked /> <span class="mk mk-sekolah"></span> Sekolah <span class="count" data-count="sekolah"></span></label>
@@ -61,11 +76,6 @@
           <label class="check"><input type="checkbox" data-layer-toggle="halte" checked /> <span class="mk mk-halte"></span> Halte bus <span class="count" data-count="halte"></span></label>
           <label class="check"><input type="checkbox" data-layer-toggle="fasilitas" checked /> <span class="mk mk-fasilitas"></span> Fasilitas pendukung <span class="count" data-count="fasilitas"></span></label>
           <label class="check"><input type="checkbox" data-layer-toggle="literasi" checked /> <span class="mk mk-literasi"></span> Perpustakaan dan taman baca <span class="count" data-count="literasi"></span></label>
-        </fieldset>
-        <fieldset>
-          <legend>Jenjang sekolah</legend>
-          <div data-jenjang-list></div>
-          <p class="hint">Warna SD, SMP, dan SMA mengikuti warna seragamnya.</p>
         </fieldset>
         <fieldset>
           <legend>Asal data</legend>
@@ -82,6 +92,7 @@
         </fieldset>
         <fieldset>
           <legend>Hasil perhitungan</legend>
+          <label class="check"><input type="checkbox" data-layer-toggle="kecamatan" checked /> <span class="mk mk-zona"></span> Zona sekolah per kecamatan <span class="count" data-count="kecamatan"></span></label>
           <label class="check"><input type="checkbox" data-layer-toggle="buffer" checked /> <span class="mk mk-buffer"></span> Zona jalan kaki dari halte</label>
           <label class="check"><input type="checkbox" data-layer-toggle="rekomendasi" checked /> <span class="mk mk-kandidat"></span> Usulan halte baru</label>
           <label class="check"><input type="checkbox" data-layer-toggle="heatmap" /> <span class="mk mk-heat"></span> Kepadatan sekolah</label>
@@ -103,6 +114,10 @@
         </div>
         <button type="button" class="btn btn-primary" data-run-analysis>Hitung ulang</button>
         <div class="result" data-ringkasan aria-live="polite"></div>
+
+        <h3>Peringkat zona sekolah per kecamatan</h3>
+        <p class="hint">Rating 1–10 menilai keterjangkauan tiap kecamatan (10 = terbaik). Ketuk kecamatan untuk melihat zonanya di peta.</p>
+        <div class="table-wrap"><table data-hasil-zona><thead><tr><th class="num">#</th><th>Kecamatan</th><th class="num">Rating</th></tr></thead><tbody></tbody></table></div>
 
         <h3>Sekolah paling jauh dari halte</h3>
         <p class="hint">Ketuk nama sekolah untuk melihatnya di peta.</p>
@@ -126,18 +141,24 @@
 
     <div class="map-wrap">
       <div id="map" class="map" tabindex="0" aria-label="Peta interaktif"></div>
-      <span class="badge map-badge" data-sumber-badge>Memuat data…</span>
       <details class="legend" open>
         <summary>Keterangan</summary>
         <ul>
-          <li><span class="mk mk-sekolah"></span> Sekolah, warnanya menurut jenjang</li>
+          <li><span class="mk mk-sekolah"></span> Sekolah (merah SD, biru SMP, abu SMA)</li>
           <li><span class="mk mk-belum"></span> Sekolah yang belum terjangkau</li>
           <li><span class="mk mk-survei"></span> Sekolah yang kami survei</li>
           <li><span class="mk mk-halte"></span> Halte bus</li>
-          <li><span class="mk mk-kandidat"></span> Usulan halte baru</li>
-          <li><span class="mk mk-buffer"></span> Zona jalan kaki</li>
+          <li><span class="mk mk-fasilitas"></span> Fasilitas pendukung (kantin, lab, UKS, dll.)</li>
+          <li><span class="mk mk-literasi"></span> Perpustakaan &amp; taman baca</li>
+          <li><span class="mk mk-kandidat"></span> Usulan halte baru (peringkat)</li>
+          <li><span class="mk mk-buffer"></span> Zona jalan kaki dari halte</li>
+          <li><span class="mk mk-zona-skala"></span> Zona kecamatan (rating 1–10: hijau–merah)</li>
+          <li><span class="mk mk-area"></span> Batas sekolah peta terbuka</li>
           <li><span class="mk mk-area-survei"></span> Batas sekolah hasil survei</li>
+          <li><span class="mk mk-rute"></span> Rute ke SMAN Olahraga</li>
           <li><span class="mk mk-jalur"></span> Jalur yang disurvei</li>
+          <li><span class="mk mk-jalan"></span> Jalan menuju sekolah</li>
+          <li><span class="mk mk-heat"></span> Kepadatan sekolah</li>
         </ul>
       </details>
     </div>

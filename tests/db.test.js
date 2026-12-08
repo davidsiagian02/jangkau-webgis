@@ -42,7 +42,7 @@ test('view halte memuat semua titik kategori halte', async () => {
 test('index GIST ada di semua tabel spasial', async () => {
   const rows = (await client.query(`SELECT tablename FROM pg_indexes WHERE indexdef ILIKE '%USING gist%'`)).rows;
   const t = new Set(rows.map((r) => r.tablename));
-  for (const name of ['titik', 'area_sekolah', 'jalur', 'jalan']) assert.ok(t.has(name), `GIST di ${name}`);
+  for (const name of ['titik', 'area_sekolah', 'jalur', 'jalan', 'kecamatan']) assert.ok(t.has(name), `GIST di ${name}`);
 });
 
 test('kategori referensi berisi 4 kategori titik', async () => {

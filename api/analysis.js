@@ -3,6 +3,7 @@ import { q } from './_lib/db.js';
 import * as SQL from './_lib/sql.js';
 import { radius as parseRadius, lonLat } from './_lib/validate.js';
 import { KECEPATAN, SNAP_M, TOP_N } from '../src/lib/config.js';
+import { hitungZonaRating } from '../src/lib/zona.js';
 
 const r1 = (x) => (x === null || x === undefined ? null : Math.round(Number(x) * 10) / 10);
 const fc = (features = []) => ({ type: 'FeatureCollection', features });
@@ -19,7 +20,7 @@ async function buffer(r, geom = true) {
     per[j] = per[j] || { total: 0, terlayani: 0 };
     per[j].total += 1;
     if (ok) { per[j].terlayani += 1; terlayani += 1; }
-    return { type: 'Feature', properties: { uid: s.uid, nama: s.nama, jenjang: s.jenjang, sumber: s.sumber,
+    return { type: 'Feature', properties: { uid: s.uid, nama: s.nama, jenjang: s.jenjang, sumber: s.sumber, kecamatan: s.kecamatan,
       jarak_halte_m: r1(s.jarak), halte_terdekat: s.halte_terdekat, terlayani: ok }, geometry: geom ? s.gj : null };
   });
   const total = features.length;
@@ -53,6 +54,24 @@ async function overlay() {
   };
 }
 
+async function zona(r, geom = true) {
+  const rows = await q(SQL.ZONA_KECAMATAN, [r, geom]);
+  const res = hitungZonaRating(rows.map((x) => ({
+    id: x.id, nama: x.nama, luas_km2: x.luas_km2, total_sekolah: x.total_sekolah,
+    terlayani: x.terlayani, jarak_rata_m: x.jarak_rata_m, jumlah_halte: x.jumlah_halte, _gj: x.gj,
+  })), r);
+  return {
+    radius: r,
+    zona: fc(res.items.map(({ _gj, ...props }) => ({
+      type: 'Feature',
+      id: props.id,
+      properties: props,
+      geometry: geom ? _gj : null,
+    }))),
+    ringkasan: res.ringkasan,
+  };
+}
+
 export default handle(async (req, res) => {
   allow(req, ['GET']);
   const p = params(req);
@@ -64,6 +83,7 @@ export default handle(async (req, res) => {
     const [lon, lat] = lonLat(p.get('lon'), p.get('lat'));
     data = await nearest(lon, lat, parseRadius(p.get('radius')));
   } else if (type === 'overlay') data = await overlay();
-  else throw new HttpError(400, 'Parameter type harus salah satu dari: buffer, recommend, nearest, overlay');
+  else if (type === 'zona') data = await zona(parseRadius(p.get('radius')), p.get('geom') !== '0');
+  else throw new HttpError(400, 'Parameter type harus salah satu dari: buffer, recommend, nearest, overlay, zona');
   send(res, 200, data, cacheGet);
 });

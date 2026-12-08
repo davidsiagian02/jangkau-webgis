@@ -48,12 +48,21 @@ test('layers: filter kategori halte', async () => {
   assert.ok(r.body.features.every((f) => f.properties.kategori === 'halte'));
 });
 
-test('layers: area, jalur, sekolah, halte tersedia', async () => {
-  for (const [layer, n] of [['area', file('area').features.length], ['jalur', 6], ['jalan', file('jalan').features.length], ['sekolah', file('sekolah_analisis').features.length], ['halte', halteFC().features.length]]) {
+test('layers: area, jalur, sekolah, halte, kecamatan tersedia', async () => {
+  for (const [layer, n] of [['area', file('area').features.length], ['jalur', 6], ['jalan', file('jalan').features.length], ['sekolah', file('sekolah_analisis').features.length], ['halte', halteFC().features.length], ['kecamatan', 15]]) {
     const r = await call(layers, { url: `/api/layers?layer=${layer}` });
     assert.equal(r.status, 200, layer);
     assert.equal(r.body.features.length, n, layer);
   }
+});
+
+test('analysis zona: 15 kecamatan se-Pekanbaru dengan rating 1-10', async () => {
+  const r = await call(analysis, { url: '/api/analysis?type=zona&radius=500' });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.zona.features.length, 15);
+  const l = local.zona(file('sekolah_analisis'), halteFC(), file('kecamatan'), 500);
+  assert.equal(r.body.ringkasan.terbaik, l.ringkasan.terbaik);
+  assert.equal(r.body.zona.features[0].properties.rating, l.zona.features[0].properties.rating);
 });
 
 test('analysis buffer: hasil sama dengan analisis cadangan (parity)', async () => {

@@ -15,20 +15,47 @@ export const LAYER = {
   jalan: fc(`SELECT ${feat(`'id',id,'nama',nama,'kelas',kelas,'osm_id',osm_id,'panjang_m',round(ST_Length(geom::geography)::numeric,1)`)} AS f
     FROM jalan WHERE ($1::text[] IS NULL OR TRUE) AND ($2::text IS NULL OR TRUE) ORDER BY id`),
   sekolah: fc(`SELECT json_build_object('type','Feature','id',uid,'properties',json_build_object('uid',uid,'nama',nama,
-    'jenjang',jenjang,'sumber',sumber),'geometry',ST_AsGeoJSON(geom,6)::json) AS f
+    'jenjang',jenjang,'sumber',sumber,'kecamatan',kecamatan),'geometry',ST_AsGeoJSON(geom,6)::json) AS f
     FROM v_sekolah_analisis WHERE ($1::text[] IS NULL OR TRUE) AND ($2::text IS NULL OR sumber = $2) ORDER BY uid`),
   halte: fc(`SELECT ${feat(`'id',id,'nama',nama,'sumber',sumber,'kategori','halte'`)} AS f
     FROM v_halte WHERE ($1::text[] IS NULL OR TRUE) AND ($2::text IS NULL OR sumber = $2) ORDER BY id`),
+  kecamatan: fc(`SELECT ${feat(`'id',id,'nama',nama,'osm_id',osm_id,'luas_km2',luas_km2::float`)} AS f
+    FROM kecamatan WHERE ($1::text[] IS NULL OR TRUE) AND ($2::text IS NULL OR TRUE) ORDER BY nama`),
 };
 
 // Jarak tiap sekolah ke halte terdekat
-const JARAK = `SELECT s.uid, s.nama, s.jenjang, s.sumber, s.geom, n.nama AS halte_terdekat, n.jarak
+const JARAK = `SELECT s.uid, s.nama, s.jenjang, s.sumber, s.kecamatan, s.geom, n.nama AS halte_terdekat, n.jarak
   FROM v_sekolah_analisis s
   LEFT JOIN LATERAL (SELECT h.nama, ST_Distance(s.geom::geography, h.geom::geography) AS jarak
                      FROM v_halte h ORDER BY 2 LIMIT 1) n ON TRUE`;
 
 export const BUFFER_SEKOLAH = `SELECT j.*, ST_AsGeoJSON(j.geom, 6)::json AS gj FROM (${JARAK}) j ORDER BY j.uid`;
 export const BUFFER_UNION = `SELECT ST_AsGeoJSON(ST_Union(ST_Buffer(geom::geography, $1, 16)::geometry), 6)::json AS geom FROM v_halte`;
+
+export const ZONA_KECAMATAN = `
+WITH s AS (${JARAK}),
+agg_s AS (
+  SELECT kecamatan AS nama, count(*)::int AS total_sekolah,
+         count(*) FILTER (WHERE jarak IS NOT NULL AND jarak <= $1)::int AS terlayani,
+         round(avg(jarak)::numeric, 1)::float AS jarak_rata_m
+  FROM s WHERE kecamatan IS NOT NULL GROUP BY kecamatan
+),
+agg_h AS (
+  SELECT k.nama, count(h.id)::int AS jumlah_halte
+  FROM kecamatan k
+  LEFT JOIN v_halte h ON ST_Intersects(k.geom, h.geom)
+  GROUP BY k.nama
+)
+SELECT k.id, k.nama, k.luas_km2::float AS luas_km2,
+       COALESCE(a.total_sekolah, 0) AS total_sekolah,
+       COALESCE(a.terlayani, 0) AS terlayani,
+       a.jarak_rata_m,
+       COALESCE(h.jumlah_halte, 0) AS jumlah_halte,
+       CASE WHEN $2::boolean THEN ST_AsGeoJSON(k.geom, 6)::json ELSE NULL END AS gj
+FROM kecamatan k
+LEFT JOIN agg_s a ON a.nama = k.nama
+LEFT JOIN agg_h h ON h.nama = k.nama
+ORDER BY k.nama`;
 
 export const RECOMMEND = `
 WITH s AS (${JARAK}),

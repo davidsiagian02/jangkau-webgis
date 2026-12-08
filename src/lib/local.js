@@ -2,6 +2,7 @@
 // Bentuk output SAMA PERSIS dengan /api/analysis dan /api/stats.
 import * as turf from '@turf/turf';
 import { KECEPATAN, SNAP_M, TOP_N } from './config.js';
+import { hitungZonaRating } from './zona.js';
 
 const fc = (features = []) => ({ type: 'FeatureCollection', features });
 const meter = (a, b) => turf.distance(a, b, { units: 'kilometers' }) * 1000;
@@ -36,8 +37,8 @@ export function buffer(sekolahFC, halteFC, radius) {
     per[j] = per[j] || { total: 0, terlayani: 0 };
     per[j].total += 1;
     if (ok) { per[j].terlayani += 1; terlayani += 1; }
-    const { uid, nama, jenjang, sumber } = s.properties;
-    return { type: 'Feature', properties: { uid, nama, jenjang, sumber, jarak_halte_m: jarak,
+    const { uid, nama, jenjang, sumber, kecamatan } = s.properties;
+    return { type: 'Feature', properties: { uid, nama, jenjang, sumber, kecamatan: kecamatan || null, jarak_halte_m: jarak,
       halte_terdekat: best ? best.h.properties.nama : null, terlayani: ok }, geometry: s.geometry };
   });
   const total = sekolah.length;
@@ -124,6 +125,58 @@ export function overlay(areaFC, titikFC) {
     if (daftar.length || a.properties.sumber === 'survei') fasilitas_dalam_area.push({ area: a.properties.nama, sumber: a.properties.sumber, jumlah: daftar.length, daftar });
   }
   return { banding, fasilitas_dalam_area };
+}
+
+export function zona(sekolahFC, halteFC, kecamatanFC, radius, { geom = true } = {}) {
+  const { sekolah } = buffer(sekolahFC, halteFC, radius);
+  const byKec = new Map();
+  for (const f of sekolah.features) {
+    let kec = f.properties.kecamatan;
+    if (!kec) {
+      const k = kecamatanFC.features.find((c) => turf.booleanPointInPolygon(f, c));
+      kec = k ? k.properties.nama : null;
+    }
+    if (!kec) continue;
+    if (!byKec.has(kec)) byKec.set(kec, []);
+    byKec.get(kec).push(f.properties);
+  }
+  const halteCount = new Map();
+  for (const h of halteFC.features) {
+    let kec = h.properties.kecamatan;
+    if (!kec) {
+      const k = kecamatanFC.features.find((c) => turf.booleanPointInPolygon(h, c));
+      kec = k ? k.properties.nama : null;
+    }
+    if (kec) halteCount.set(kec, (halteCount.get(kec) || 0) + 1);
+  }
+  const raw = kecamatanFC.features.map((k) => {
+    const nama = k.properties.nama;
+    const list = byKec.get(nama) || [];
+    const terlayani = list.filter((p) => p.terlayani).length;
+    const dists = list.map((p) => p.jarak_halte_m).filter((d) => d !== null && d !== undefined);
+    const avg = dists.length ? dists.reduce((a, b) => a + b, 0) / dists.length : null;
+    return {
+      id: k.properties.id,
+      nama,
+      luas_km2: k.properties.luas_km2 ?? null,
+      total_sekolah: list.length,
+      terlayani,
+      jarak_rata_m: avg,
+      jumlah_halte: halteCount.get(nama) || 0,
+      _gj: k.geometry,
+    };
+  });
+  const res = hitungZonaRating(raw, radius);
+  return {
+    radius,
+    zona: fc(res.items.map(({ _gj, ...props }) => ({
+      type: 'Feature',
+      id: props.id,
+      properties: props,
+      geometry: geom ? _gj : null,
+    }))),
+    ringkasan: res.ringkasan,
+  };
 }
 
 export function stats(titikFC, areaFC, jalurFC, sekolahFC) {

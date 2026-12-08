@@ -21,7 +21,8 @@ export async function siapkanDb(connectionString, { reset = false } = {}) {
   let ada;
   try {
     ada = (await client.query("SELECT to_regclass('public.titik') IS NOT NULL AS ada")).rows[0].ada;
-    if (ada && !reset) {
+    const adaKec = (await client.query("SELECT to_regclass('public.kecamatan') IS NOT NULL AS ada")).rows[0].ada;
+    if (ada && adaKec && !reset) {
       let namaDiganti = 0;
       for (const [tabel, lama, baru] of NAMA_LAMA) {
         namaDiganti += (await client.query(`UPDATE ${tabel} SET nama = $2 WHERE nama = $1`, [lama, baru])).rowCount;

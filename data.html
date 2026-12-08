@@ -55,20 +55,44 @@
       <div class="sec-head">
         <div>
           <h2>Jarak setiap sekolah ke halte terdekat</h2>
-          <p class="hint">Diurutkan dari yang paling jauh. Status mengikuti jarak jalan kaki yang Anda pilih.</p>
+          <p class="hint">Diurutkan dari yang paling jauh. Pencarian sekolah dan filter jenjang mengikuti pilihan Anda di bilah kiri Peta.</p>
         </div>
-        <button type="button" class="btn btn-small" data-unduh-csv>Unduh tabel (bisa dibuka di Excel)</button>
+        <div class="unduh-grup">
+          <button type="button" class="btn btn-primary btn-small" data-unduh-csv>Unduh hasil filter (CSV)</button>
+          <button type="button" class="btn btn-small" data-unduh-geojson>Unduh hasil filter (berkas peta)</button>
+        </div>
       </div>
-      <div class="filters">
-        <div class="field"><label for="cari">Cari sekolah</label><input id="cari" type="search" placeholder="Contoh: SMP Negeri 14" data-cari /></div>
-        <div class="field"><label for="f-jenjang">Jenjang</label><select id="f-jenjang" data-f-jenjang><option value="">Semua jenjang</option></select></div>
+      <div class="filter-aktif" data-filter-peta>
+        <div class="filter-aktif-info">
+          <span class="filter-label">Filter aktif dari Peta:</span>
+          <span data-filter-ringkas>Semua jenjang · semua sekolah</span>
+        </div>
+        <div class="filter-aktif-aksi">
+          <a class="btn btn-small" href="/peta.html">Ubah filter di Peta</a>
+          <button type="button" class="btn btn-small" data-reset-filter hidden>Atur ulang filter</button>
+        </div>
+      </div>
+      <div class="filters filters-data">
         <div class="field"><label for="f-status">Status</label><select id="f-status" data-f-status><option value="">Semua</option><option value="no">Belum terjangkau</option><option value="ok">Terjangkau</option></select></div>
         <div class="field"><label for="f-radius">Jarak jalan kaki</label><select id="f-radius" data-f-radius><option value="300">300 m</option><option value="500" selected>500 m</option><option value="1000">1 km</option></select></div>
       </div>
       <div class="table-wrap tumpuk"><table data-tabel-keputusan>
-        <thead><tr><th class="num">No</th><th>Sekolah</th><th>Jenjang</th><th>Asal data</th><th>Halte terdekat</th><th class="num">Jarak</th><th class="num">Jalan kaki</th><th>Status</th></tr></thead>
+        <thead><tr><th class="num">No</th><th>Sekolah</th><th>Jenjang</th><th>Kecamatan</th><th>Asal data</th><th>Halte terdekat</th><th class="num">Jarak</th><th class="num">Jalan kaki</th><th>Status</th></tr></thead>
         <tbody></tbody></table></div>
       <div class="lanjut"><p class="hint" data-keputusan-info></p><button type="button" class="btn" data-lebih hidden>Tampilkan lebih banyak</button></div>
+    </section>
+
+    <section class="data-sec">
+      <div class="sec-head">
+        <div>
+          <h2>Peringkat zona sekolah per kecamatan (Rating 1–10)</h2>
+          <p class="hint">Penilaian keterjangkauan tiap kecamatan se-Kota Pekanbaru (10 = akses terbaik, 1 = prioritas tinggi penambahan halte).</p>
+        </div>
+        <button type="button" class="btn btn-small" data-unduh-zona>Unduh peringkat zona (CSV)</button>
+      </div>
+      <div class="table-wrap tumpuk"><table data-tabel-zona>
+        <thead><tr><th class="num">Peringkat</th><th>Kecamatan</th><th class="num">Sekolah</th><th class="num">Terjangkau</th><th class="num">Persentase</th><th class="num">Jarak rata-rata</th><th class="num">Halte</th><th class="num">Rating (1–10)</th><th>Kategori</th></tr></thead>
+        <tbody></tbody></table></div>
     </section>
 
     <section class="data-sec">
@@ -106,6 +130,7 @@
         <li><a href="/data/area.geojson" download>Batas sekolah</a></li>
         <li><a href="/data/jalur.geojson" download>Jalur yang disurvei</a></li>
         <li><a href="/data/sekolah_analisis.geojson" download>Sekolah beserta jaraknya ke halte</a></li>
+        <li><a href="/data/kecamatan.geojson" download>Batas zona kecamatan se-Pekanbaru</a></li>
       </ul>
     </section>
   </main>

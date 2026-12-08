@@ -7,3 +7,5 @@ __pycache__/
 .vercel
 laporan/*.pdf.tmp
 laporan/pass1.*
+laporan/
+docs/

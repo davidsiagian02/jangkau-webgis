@@ -183,10 +183,12 @@ def clean_osm(features):
         if f["osm_id"] in seen:
             continue
         seen.add(f["osm_id"])
-        n = f["nama"] or ""
+        n = (f["nama"] or "").strip()
+        if not n or n.lower() == TANPA_NAMA.lower():
+            continue
         if KELAS.search(n) or BUKAN_SEKOLAH.search(n):
             continue
-        feats.append({**f, "utm": UTM(f["geom"])})
+        feats.append({**f, "nama": n, "utm": UTM(f["geom"])})
 
     keep = []
     for f in feats:
@@ -241,12 +243,33 @@ def dedup_points(points, radius_m, key=lambda p: True, existing=()):
     return out
 
 
+def read_kecamatan(path):
+    if not path.exists():
+        return []
+    out = []
+    for i, f in enumerate(json.loads(path.read_text(encoding="utf-8"))["features"], 1):
+        p = f.get("properties") or {}
+        g = shape(f["geometry"])
+        if g.geom_type == "Polygon":
+            g = MultiPolygon([g])
+        out.append({
+            "id": p.get("id", i),
+            "nama": p["nama"],
+            "osm_id": p.get("osm_id"),
+            "luas_km2": p.get("luas_km2"),
+            "geom": g,
+        })
+    return out
+
+
 # ---------------------------------------------------------------- data survei
 def read_survei_titik(path):
     df = pd.read_excel(path, sheet_name=0)
     out = []
     for r in df.itertuples(index=False):
         title = str(r.Title).strip()
+        if not title or title.lower() in ("nan", TANPA_NAMA.lower()):
+            continue
         kategori, jenjang = classify_titik(title)
         desc = None if pd.isna(r.Description) else str(r.Description).strip()
         out.append({"nama": title, "kategori": kategori, "jenjang": jenjang, "deskripsi": desc,
@@ -377,13 +400,27 @@ def build(src_dir, out_dir, seed_path):
         j["id"] = i
         j["panjang_m"] = round(UTM(j["geom"]).length, 1)
 
+    # --- kecamatan (15 kecamatan Kota Pekanbaru)
+    kecamatan = read_kecamatan(src_dir / "kecamatan_pekanbaru.geojson")
+    from shapely.prepared import prep
+    kec_prep = [(k["nama"], prep(k["geom"])) for k in kecamatan]
+
+    def find_kec(pt):
+        for nama, pg in kec_prep:
+            if pg.intersects(pt):
+                return nama
+        return None
+
+    for t in titik:
+        t["kecamatan"] = find_kec(t["geom"])
+
     # --- unit analisis sekolah (aturan sama dengan view v_sekolah_analisis)
     # Titik sekolah (OSM/survei) dianggap duplikat bila <= 75 m dari unit OSM dan namanya sekolah yang sama.
     unit = []
     for a in area:
         if a["sumber"] == "osm":
             unit.append({"uid": f"osm-a{a['id']}", "nama": a["nama"], "jenjang": a["jenjang"], "sumber": "osm",
-                         "utm": UTM(a["geom"]), "geom": a["pusat"]})
+                         "kecamatan": find_kec(a["pusat"]), "utm": UTM(a["geom"]), "geom": a["pusat"]})
     for sumber in ("osm", "survei"):
         for t in titik:
             if t["kategori"] != "sekolah" or t["sumber"] != sumber:
@@ -394,25 +431,27 @@ def build(src_dir, out_dir, seed_path):
             t["duplikat_osm"] = match["uid"] if match else None
             if not match:
                 unit.append({"uid": f"{'osm-t' if sumber == 'osm' else 'svy-'}{t['id']}", "nama": t["nama"],
-                             "jenjang": t["jenjang"], "sumber": sumber, "utm": u, "geom": t["geom"]})
+                             "jenjang": t["jenjang"], "sumber": sumber, "kecamatan": t["kecamatan"],
+                             "utm": u, "geom": t["geom"]})
     for t in titik:
         t.setdefault("duplikat_osm", None)
 
     # --- GeoJSON
     files = {
         "titik": _fc(titik, ["id", "nama", "kategori", "jenjang", "deskripsi", "sumber", "osm_id", "waktu_survei",
-                              "duplikat_osm"]),
+                              "duplikat_osm", "kecamatan"]),
         "area": _fc(area, ["id", "nama", "sumber", "osm_id", "jenjang", "luas_m2"]),
         "jalur": _fc(jalur, ["id", "nama", "jenis", "waktu_mulai", "waktu_selesai", "panjang_m"]),
-        "sekolah_analisis": _fc(unit, ["uid", "nama", "jenjang", "sumber"]),
+        "sekolah_analisis": _fc(unit, ["uid", "nama", "jenjang", "sumber", "kecamatan"]),
         "jalan": _fc(jalan, ["id", "nama", "kelas", "osm_id", "panjang_m"]),
+        "kecamatan": _fc(kecamatan, ["id", "nama", "osm_id", "luas_km2"]),
     }
     for name, fc in files.items():
-        (out_dir / f"{name}.geojson").write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")))
+        (out_dir / f"{name}.geojson").write_text(json.dumps(fc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # --- seed SQL
     L = ["-- Dibuat otomatis oleh scripts/build_data.py. Jangan diedit manual.", "BEGIN;",
-         "TRUNCATE titik, area_sekolah, jalur, jalan RESTART IDENTITY;"]
+         "TRUNCATE titik, area_sekolah, jalur, jalan, kecamatan RESTART IDENTITY;"]
     for t in titik:
         L.append("INSERT INTO titik (id,nama,kategori,jenjang,deskripsi,sumber,osm_id,waktu_survei,duplikat_osm,geom) "
                  f"VALUES ({t['id']},{_q(t['nama'])},{_q(t['kategori'])},{_q(t['jenjang'])},{_q(t['deskripsi'])},"
@@ -431,14 +470,19 @@ def build(src_dir, out_dir, seed_path):
     for j in jalan:
         L.append("INSERT INTO jalan (id,nama,kelas,osm_id,geom) VALUES "
                  f"({j['id']},{_q(j['nama'])},{_q(j['kelas'])},{_q(j['osm_id'])},ST_GeomFromText({_q(j['geom'].wkt)},4326));")
-    for tbl in ("titik", "area_sekolah", "jalur", "jalan"):
+    for k in kecamatan:
+        L.append("INSERT INTO kecamatan (id,nama,osm_id,luas_km2,geom) VALUES "
+                 f"({k['id']},{_q(k['nama'])},{_q(k['osm_id'])},{_q(k['luas_km2'])},"
+                 f"ST_Multi(ST_GeomFromText({_q(k['geom'].wkt)},4326)));")
+    for tbl in ("titik", "area_sekolah", "jalur", "jalan", "kecamatan"):
         L.append(f"SELECT setval(pg_get_serial_sequence('{tbl}','id'), GREATEST((SELECT MAX(id) FROM {tbl}), 1));")
     L.append("COMMIT;")
-    seed_path.write_text("\n".join(L) + "\n")
+    seed_path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
     return {"titik": len(titik), "area": len(area), "jalur": len(jalur), "sekolah_analisis": len(unit),
             "halte": sum(1 for t in titik if t["kategori"] == "halte"),
-            "area_osm": len(osm_area), "titik_osm": len(osm_pt), "jalan": len(jalan)}
+            "area_osm": len(osm_area), "titik_osm": len(osm_pt), "jalan": len(jalan),
+            "kecamatan": len(kecamatan)}
 
 
 if __name__ == "__main__":

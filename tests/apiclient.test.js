@@ -77,6 +77,17 @@ test('getLayer jalan tersedia pada mode cadangan', async () => {
   assert.equal(r.data.features.length, file('jalan').features.length);
 });
 
+test('getLayer kecamatan dan analisis zona cadangan tersedia', async () => {
+  apiStatus = 503;
+  const k = await api.getLayer('kecamatan');
+  assert.equal(k.data.features.length, 15);
+  const z = await api.getAnalysis('zona', { radius: 500 });
+  assert.equal(z.sumber, 'cadangan');
+  assert.equal(z.data.zona.features.length, 15);
+  const bersekolah = z.data.zona.features.filter((f) => f.properties.total_sekolah > 0);
+  assert.ok(bersekolah.every((f) => f.properties.rating >= 1 && f.properties.rating <= 10));
+});
+
 test('setelah API gagal sekali, permintaan berikutnya langsung ke cadangan', async () => {
   apiStatus = 'down';
   await api.getLayer('titik');

@@ -206,7 +206,7 @@ def test_peta_layer_dan_filter(page):
     page.goto(BASE + "/peta.html")
     page.wait_for_function("window.__jangkau && window.__jangkau.ready === true", timeout=20000)
     assert page.locator("[data-layer-toggle]").count() >= 5
-    expect(page.locator("[data-sumber-badge]")).to_have_text(re.compile("Data terkini"))
+    assert page.locator("[data-sumber-badge]").count() == 0
     page.screenshot(path=str(SHOTS / "02-peta.png"))
     page.locator("[data-layer-toggle='halte']").uncheck()
     assert page.evaluate("window.__jangkau.layers.halte.getVisible()") is False
@@ -215,10 +215,18 @@ def test_peta_layer_dan_filter(page):
     page.locator("[data-layer-toggle='jalan']").check()
     assert page.evaluate("window.__jangkau.layers.jalan.getVisible()") is True
     page.wait_for_function("window.__jangkau.layers.jalan.getSource().getFeatures().length > 300", timeout=15000)
-    # filter jenjang: matikan SD/MI → tidak ada fitur SD/MI yang terlihat
+    # filter jenjang & pencarian: matikan SD/MI dan cari di panel kiri → tersimpan saat pindah halaman
     page.locator("[data-jenjang-toggle='SD/MI']").uncheck()
     hidden = page.evaluate("window.__jangkau.visibleJenjang().includes('SD/MI')")
     assert hidden is False
+    page.locator("[data-peta-cari]").fill("SMP Negeri 14")
+    expect(page.locator("[data-cari-hasil] button").first).to_be_visible()
+    page.goto(BASE + "/data.html")
+    expect(page.locator("[data-tabel-keputusan] tbody tr").first).to_contain_text("SMP Negeri 14")
+    page.goto(BASE + "/peta.html")
+    page.wait_for_function("window.__jangkau && window.__jangkau.ready === true", timeout=20000)
+    assert page.evaluate("window.__jangkau.visibleJenjang().includes('SD/MI')") is False
+    expect(page.locator("[data-peta-cari]")).to_have_value("SMP Negeri 14")
     assert page.errors == []
 
 
@@ -248,19 +256,18 @@ def test_peta_mode_cadangan(page):
     page.route("**/api/**", lambda r: r.abort())
     page.goto(BASE + "/peta.html")
     page.wait_for_function("window.__jangkau && window.__jangkau.ready === true", timeout=20000)
-    expect(page.locator("[data-sumber-badge]")).to_have_text(re.compile("Data salinan"))
     assert page.evaluate("window.__jangkau.layers.sekolah.getSource().getFeatures().length") > 100
     page.locator("[data-tab='analisis']").click()
     page.locator("[data-run-analysis]").click()
     expect(page.locator("[data-hasil-sekolah] tbody tr").first).to_be_visible(timeout=20000)
+    expect(page.locator("[data-hasil-zona] tbody tr").first).to_be_visible(timeout=20000)
 
 
 def test_halaman_data(page):
     page.goto(BASE + "/data.html")
     expect(page.locator("[data-tabel-keputusan] tbody tr").first).to_be_visible(timeout=20000)
+    expect(page.locator("[data-tabel-zona] tbody tr")).to_have_count(15)
     expect(page.locator("[data-tabel-overlay] tbody tr")).to_have_count(5)
-    page.locator("[data-cari]").fill("SMP Negeri 14")
-    expect(page.locator("[data-tabel-keputusan] tbody tr").first).to_contain_text("SMP Negeri 14")
     page.screenshot(path=str(SHOTS / "05-data.png"), full_page=True)
     assert page.errors == []
 

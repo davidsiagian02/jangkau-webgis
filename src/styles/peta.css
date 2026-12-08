@@ -27,6 +27,23 @@
 [data-tabpanel]:not([hidden]) { animation: panel-masuk 220ms var(--ease); }
 @keyframes panel-masuk { from { opacity: 0; transform: translateY(6px); } }
 
+<<<<<<< HEAD
+=======
+.cari-wrap { position: relative; display: flex; align-items: center; margin-bottom: 6px; }
+.cari-wrap input { padding-right: 32px; }
+.cari-clear { position: absolute; right: 6px; width: 24px; height: 24px; border: 0; background: var(--surface-2); color: var(--muted); border-radius: 50%; cursor: pointer; font-size: 16px; line-height: 1; display: grid; place-items: center; }
+.cari-clear:hover { color: var(--ink); }
+.cari-info { margin: 0 0 6px; }
+.cari-hasil { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.cari-hasil button { width: 100%; text-align: left; font: 600 13px/1.35 var(--f); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-1); padding: 6px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cari-hasil button:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.cari-hasil button span.hint { font-weight: 400; font-size: 12px; white-space: nowrap; }
+.jenjang-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 4px; }
+.jenjang-title { font-weight: 700; font-size: 13.5px; color: var(--ink); }
+.link-btn { background: none; border: 0; padding: 2px 4px; font: 600 12.5px var(--f); color: var(--muted); cursor: pointer; text-decoration: underline; }
+.link-btn:hover { color: var(--ink); }
+
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
 fieldset { border: 0; margin: 0 0 var(--s-5); padding: 0; }
 legend { font-weight: 800; color: var(--ink); font-size: var(--t-14); padding: 0; margin-bottom: 6px; }
 .check { display: flex; align-items: center; gap: 10px; font-weight: 400; color: var(--text); padding: 5px 0; cursor: pointer; line-height: 1.35; }
@@ -50,8 +67,15 @@ output { font-weight: 800; color: var(--ink); }
 .bar { height: 8px; background: var(--surface-2); border-radius: var(--r-pill); overflow: hidden; }
 .bar span { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
 .bar-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+<<<<<<< HEAD
 [data-hasil-sekolah] tr[data-uid] { cursor: pointer; }
 [data-hasil-sekolah] tr[data-uid]:hover td { background: var(--surface-2); }
+=======
+[data-hasil-sekolah] tr[data-uid], [data-hasil-zona] tr[data-zona] { cursor: pointer; }
+[data-hasil-sekolah] tr[data-uid]:hover td, [data-hasil-zona] tr[data-zona]:hover td { background: var(--surface-2); }
+.rating-pill { display: inline-block; padding: 2px 8px 1px; border-radius: var(--r-pill); font-weight: 800; font-size: 12.5px; color: #fff; white-space: nowrap; }
+.zona-sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
 
 .kandidat { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: 8px; }
 .kandidat-btn {
@@ -68,7 +92,11 @@ output { font-weight: 800; color: var(--ink); }
 /* ---------- elemen di atas peta */
 .map-badge { position: absolute; top: 22px; right: 16px; z-index: 4; }
 .legend {
+<<<<<<< HEAD
   position: absolute; left: 408px; bottom: 16px; z-index: 4; max-width: 250px; font-size: 13px; padding: 8px 12px;
+=======
+  position: absolute; left: 408px; bottom: 16px; z-index: 4; max-width: 280px; max-height: 55vh; overflow-y: auto; font-size: 12.5px; padding: 8px 12px;
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
   background: var(--glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid var(--glass-line); border-radius: var(--r-2); box-shadow: var(--shadow-sm); color: var(--text);
 }
@@ -80,7 +108,11 @@ output { font-weight: 800; color: var(--ink); }
 .legend li { display: flex; align-items: center; gap: 8px; }
 
 /* kontrol OpenLayers dibuat senada */
+<<<<<<< HEAD
 .ol-zoom { top: 70px; right: 16px; left: auto; }
+=======
+.ol-zoom { top: 20px; right: 16px; left: auto; }
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
 .ol-control { background: transparent; }
 .ol-zoom button, .ol-attribution button {
   width: 40px; height: 40px; margin: 0 0 6px; border-radius: 12px; font: 600 20px var(--f); color: var(--ink);
@@ -114,14 +146,27 @@ output { font-weight: 800; color: var(--ink); }
 .mk-jalur { height: 0; border-top: 3px dashed #0b7285; }
 .mk-jalan { height: 3px; background: #c0703a; }
 .mk-buffer { border-radius: 50%; background: rgba(242, 190, 26, .35); border: 1.5px dashed #9c7c00; }
+<<<<<<< HEAD
+=======
+.mk-zona { background: rgba(47, 143, 78, .25); border: 1.5px solid #2F8F4E; border-radius: 3px; }
+.mk-zona-skala { background: linear-gradient(90deg, #2F8F4E 0%, #F2BE1A 50%, #B3262D 100%); border: 1px solid var(--line); border-radius: 3px; }
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
 .mk-heat { border-radius: 50%; background: radial-gradient(#f2be1a, #4fb3a5 55%, transparent 72%); }
 
 /* popup */
 .popup {
   background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-2);
+<<<<<<< HEAD
   padding: 12px 14px 10px; min-width: 220px; max-width: 300px; font-size: 13px; position: relative; box-shadow: var(--shadow);
   animation: popup-masuk 180ms var(--ease);
 }
+=======
+  padding: 12px 14px 10px; min-width: 240px; max-width: 310px; font-size: 13px; position: relative; box-shadow: var(--shadow);
+  animation: popup-masuk 180ms var(--ease);
+}
+.popup-foto { width: 100%; height: 130px; object-fit: cover; border-radius: var(--r-1); margin-bottom: 8px; background: var(--surface-2); }
+.popup-gmap { display: inline-block; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+>>>>>>> 0ca736c (Fix Bug and Add some feature)
 @keyframes popup-masuk { from { opacity: 0; transform: translateY(4px); } }
 .popup::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: translateX(-50%) rotate(45deg); }
 .popup h3 { font-size: 15px; margin: 0 24px 6px 0; }

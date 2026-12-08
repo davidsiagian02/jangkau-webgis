@@ -114,6 +114,25 @@ test('stats: panjang & waktu tempuh jalur', () => {
   assert.equal(r.per_jenjang['SMP/MTs'], 2);
 });
 
+test('zona: pembagian zona kecamatan dan sistem rating 1-10', () => {
+  const kec = fc([
+    sq(101.44, 0.50, 0.02, { id: 1, nama: 'Zona Baik', luas_km2: 4.5 }),
+    sq(101.48, 0.50, 0.02, { id: 2, nama: 'Zona Kosong', luas_km2: 10.0 }),
+  ]);
+  const r = local.zona(sekolah, halte, kec, 500);
+  assert.equal(r.zona.features.length, 2);
+  const z1 = r.zona.features.find((f) => f.properties.nama === 'Zona Baik').properties;
+  const z2 = r.zona.features.find((f) => f.properties.nama === 'Zona Kosong').properties;
+  assert.equal(z1.total_sekolah, 3);
+  assert.equal(z1.terlayani, 1);
+  assert.equal(z1.jumlah_halte, 1);
+  assert.equal(z1.rank, 1);
+  assert.ok(z1.rating >= 1 && z1.rating <= 10);
+  assert.equal(z2.total_sekolah, 0);
+  assert.equal(z2.rating, null);
+  assert.equal(z2.rank, null);
+});
+
 test('escapeHtml menetralkan tag HTML', () => {
   const s = escapeHtml('<script>alert("x")</script> & \'');
   assert.ok(!s.includes('<') && !s.includes('>'));

@@ -127,6 +127,33 @@ export const bufferStyle = () => memo('buf', () => new Style({
   fill: new Fill({ color: 'rgba(245,196,0,0.22)' }), stroke: new Stroke({ color: '#9c7c00', width: 1.5, lineDash: [5, 4] }),
 }));
 
+export function zonaColor(rating) {
+  if (rating === null || rating === undefined) return { fill: 'rgba(122,130,140,0.12)', stroke: '#7A828C', badge: '#7A828C' };
+  if (rating >= 7.5) return { fill: 'rgba(47,143,78,0.22)', stroke: '#2F8F4E', badge: '#2F8F4E' };
+  if (rating >= 6.0) return { fill: 'rgba(11,114,133,0.20)', stroke: '#0B7285', badge: '#0B7285' };
+  if (rating >= 4.0) return { fill: 'rgba(242,190,26,0.22)', stroke: '#9C7C00', badge: '#B88A00' };
+  if (rating >= 2.5) return { fill: 'rgba(232,89,12,0.22)', stroke: '#D9480F', badge: '#D9480F' };
+  return { fill: 'rgba(179,38,45,0.22)', stroke: '#B3262D', badge: '#B3262D' };
+}
+
+export function zonaStyle(p) {
+  const r = p.rating;
+  const { fill, stroke } = zonaColor(r);
+  const label = r !== null && r !== undefined ? `${p.nama}\n${r.toFixed(1).replace('.', ',')}/10` : `${p.nama}\n–`;
+  return memo(`z|${p.nama}|${r ?? 'n'}|${gelap}`, () => new Style({
+    fill: new Fill({ color: fill }),
+    stroke: new Stroke({ color: stroke, width: 1.8, lineDash: r === null || r === undefined ? [4, 4] : undefined }),
+    text: new Text({
+      text: label,
+      font: '700 11px Overpass, sans-serif',
+      fill: new Fill({ color: gelap ? '#E8EDF5' : '#13233F' }),
+      stroke: new Stroke({ color: gelap ? 'rgba(13,22,38,0.85)' : 'rgba(255,255,255,0.88)', width: 3 }),
+      overflow: false,
+    }),
+    zIndex: 1,
+  }));
+}
+
 export const kandidatStyle = (rank) => memo(`k|${rank}`, () => new Style({
   image: new RegularShape({ points: 4, radius: 14, angle: Math.PI / 4, fill: new Fill({ color: '#f5c400' }), stroke: new Stroke({ color: '#13284b', width: 3 }) }),
   text: new Text({ text: String(rank), font: '800 13px Overpass, sans-serif', fill: new Fill({ color: '#13284b' }), offsetY: 1 }),

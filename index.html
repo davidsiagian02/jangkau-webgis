@@ -71,7 +71,7 @@
       </div>
       <ol class="langkah">
         <li><h3>Gambar zona jalan kaki</h3><p>Di sekeliling setiap halte digambar lingkaran 500 m, kira-kira 6 menit berjalan kaki. Jaraknya bisa Anda ubah di peta.</p><span class="istilah">Istilah SIG: analisis buffer</span></li>
-        <li><h3>Ukur jarak setiap sekolah</h3><p>Untuk setiap sekolah dicari halte yang paling dekat beserta jaraknya. Sekolah di luar zona ditandai belum terjangkau.</p><span class="istilah">Istilah SIG: nearest neighbour, PostGIS</span></li>
+        <li><h3>Ukur jarak &amp; nilai zona kecamatan</h3><p>Setiap sekolah diukur ke halte terdekat, lalu dikelompokkan ke dalam 15 zona kecamatan se-Pekanbaru dan diberi rating keterjangkauan 1–10.</p><span class="istilah">Istilah SIG: nearest neighbour, zonasi kecamatan</span></li>
         <li><h3>Kelompokkan yang belum terjangkau</h3><p>Sekolah yang belum terjangkau dan letaknya berdekatan dikumpulkan menjadi satu kelompok.</p><span class="istilah">Istilah SIG: klaster DBSCAN</span></li>
         <li><h3>Usulkan lokasi halte baru</h3><p>Titik tengah setiap kelompok menjadi usulan halte, lalu digeser ke jalan terdekat supaya lokasinya masuk akal.</p><span class="istilah">Istilah SIG: centroid, snap ke jaringan jalan</span></li>
       </ol>
@@ -79,16 +79,55 @@
 
     <section class="bagian">
       <div class="judul-bagian">
+        <h2>Fasilitas pendukung &amp; literasi</h2>
+        <p>Selain titik sekolah dan halte, survei lapangan juga mencatat sarana belajar di dalam kawasan sekolah.</p>
+      </div>
+      <div class="fasilitas-info">
+        <p>Untuk melihat kelengkapan lingkungan sekolah yang dilayani halte, tim survei mendata dua kelompok fasilitas di dua kawasan uji (pusat kota dan Rumbai):</p>
+        <div class="fasilitas-grid">
+          <article class="fasilitas-kartu">
+            <h3>Fasilitas pendukung (<b data-stat="fasilitas">11</b> titik)</h3>
+            <p>Mencakup sarana penunjang harian siswa di lingkungan sekolah, seperti <b>kantin</b> (Kantin Buk Eli &amp; Kantin Merah SMPN 6), <b>laboratorium</b> (Biologi &amp; Fisika SMPN 6), <b>lapangan serba guna</b> (SMPN 5 &amp; SMPN 6), <b>Main Hall</b> SMPN 6, <b>Masjid</b> SMKN Olahraga, <b>UKS</b> (SMPN 5 &amp; SMPN 6), serta <b>TechnoPark</b> SMKN 5.</p>
+          </article>
+          <article class="fasilitas-kartu">
+            <h3>Perpustakaan &amp; literasi (<b data-stat="literasi">4</b> titik)</h3>
+            <p>Mencakup ruang baca dan fasilitas literasi pelajar, yaitu <b>Perpustakaan</b> SMPN 5, <b>Pojok Literasi</b> SMPN 5, <b>Ruang Belajar Hijau</b> SMAN 1, dan <b>Rumah Baca</b> SMPN 10. Titik-titik ini diuji tumpang susun terhadap batas area sekolah di halaman Peta dan Data.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="bagian">
+      <div class="judul-bagian">
         <h2>Yang bisa Anda lakukan</h2>
+        <p>Fitur-fitur utama yang tersedia di halaman Peta dan Data untuk mengeksplorasi akses sekolah ke halte.</p>
       </div>
       <ul class="fitur">
-        <li><b>Pilih apa yang tampil.</b> Nyalakan atau matikan sekolah, halte, jalan, dan zona jalan kaki sesuai kebutuhan.</li>
-        <li><b>Ubah jarak jalan kaki.</b> Geser dari 100 m sampai 1 km dan lihat sekolah mana yang berubah status.</li>
-        <li><b>Cari halte terdekat.</b> Klik lokasi rumah atau tempat mana pun di peta untuk melihat halte terdekat dan waktu jalan kakinya.</li>
-        <li><b>Lihat kepadatan sekolah.</b> Warna hangat menandai kawasan dengan sekolah paling rapat.</li>
-        <li><b>Bandingkan hasil survei.</b> Lihat seberapa cocok batas sekolah yang kami survei dengan data OpenStreetMap.</li>
-        <li><b>Unduh tabelnya.</b> Semua angka tersedia dalam bentuk tabel yang bisa dicari dan disaring.</li>
+        <li><b>Cari sekolah &amp; saring jenjang di panel kiri peta.</b> Ketik nama sekolah atau pilih jenjang (SD, SMP, SMA, dan lainnya) dari bilah kiri peta. Pilihan Anda tetap tersimpan saat berpindah halaman.</li>
+        <li><b>Lihat rating 1–10 tiap zona kecamatan.</b> Seluruh 15 kecamatan di Kota Pekanbaru diperingkatkan dengan rating 1–10 berdasarkan persentase keterjangkauan, jarak rata-rata, dan ketersediaan halte.</li>
+        <li><b>Ubah jarak jalan kaki.</b> Geser dari 100 m sampai 1 km (pilihan cepat 300 m, 500 m, 1 km) dan lihat sekolah serta rating zona yang berubah.</li>
+        <li><b>Cari halte terdekat dari titik mana pun.</b> Aktifkan mode ketuk peta, lalu klik rumah atau lokasi tertentu untuk melihat halte terdekat dan perkiraan waktu jalan kakinya.</li>
+        <li><b>Pantau fasilitas pendukung &amp; foto lokasi.</b> Klik sekolah, halte, atau fasilitas pendukung di peta untuk melihat detail atribut, foto lokasi, dan tautan Google Maps.</li>
+        <li><b>Lihat kepadatan &amp; bandingkan hasil survei.</b> Nyalakan peta kepadatan sekolah atau uji kecocokan batas area sekolah survei dengan peta terbuka.</li>
+        <li><b>Unduh tabel hasil saringan di halaman Data.</b> Semua hasil pencarian dan penyaringan jenjang dari bilah kiri peta otomatis tersinkron ke halaman Data dan siap diunduh sebagai CSV maupun berkas peta.</li>
       </ul>
+    </section>
+
+    <section class="bagian galeri-sec">
+      <div class="judul-bagian">
+        <h2>Foto lokasi &amp; halte</h2>
+        <p>Dokumentasi beberapa sekolah lokasi survei dan layanan bus Trans Metro Pekanbaru. Foto tiap titik juga tampil saat Anda mengklik penanda di peta.</p>
+      </div>
+      <div class="galeri">
+        <figure><img src="/img/lokasi/halte_tmp.jpg" alt="Bus dan Halte Trans Metro Pekanbaru" loading="lazy" /><figcaption><b>Bus &amp; Halte Trans Metro Pekanbaru</b><span>Angkutan umum koridor utama kota</span></figcaption></figure>
+        <figure><img src="/img/lokasi/sman1.jpg" alt="SMA Negeri 1 Pekanbaru" loading="lazy" /><figcaption><b>SMA Negeri 1 Pekanbaru</b><span>Lokasi survei Ruang Belajar Hijau</span></figcaption></figure>
+        <figure><img src="/img/lokasi/smpn6.jpg" alt="SMP Negeri 6 Pekanbaru" loading="lazy" /><figcaption><b>SMP Negeri 6 Pekanbaru</b><span>Kawasan Rumbai, 6 fasilitas pendukung</span></figcaption></figure>
+        <figure><img src="/img/lokasi/smpn5.jpg" alt="SMP Negeri 5 Pekanbaru" loading="lazy" /><figcaption><b>SMP Negeri 5 Pekanbaru</b><span>Perpustakaan, pojok literasi, UKS, lapangan</span></figcaption></figure>
+        <figure><img src="/img/lokasi/smkn5.jpg" alt="SMK Negeri 5 Pekanbaru" loading="lazy" /><figcaption><b>SMK Negeri 5 Pekanbaru</b><span>Kawasan Rumbai &amp; TechnoPark SMKN 5</span></figcaption></figure>
+        <figure><img src="/img/lokasi/smpn14.jpg" alt="SMP Negeri 14 Pekanbaru" loading="lazy" /><figcaption><b>SMP Negeri 14 Pekanbaru</b><span>Jl. Hang Tuah, terhubung Halte SMPN 14</span></figcaption></figure>
+        <figure><img src="/img/lokasi/sdn51.jpg" alt="SD Negeri 51 Pekanbaru" loading="lazy" /><figcaption><b>SD Negeri 51 Pekanbaru</b><span>Kawasan pusat kota dengan batas survei</span></figcaption></figure>
+        <figure><img src="/img/lokasi/smpn10.jpg" alt="SMP Negeri 10 Pekanbaru" loading="lazy" /><figcaption><b>SMP Negeri 10 Pekanbaru</b><span>Lokasi survei Rumah Baca SMP 10</span></figcaption></figure>
+      </div>
     </section>
 
     <section class="bagian">

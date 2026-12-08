@@ -35,7 +35,7 @@ async function fromApi(url) {
   }
 }
 
-const FILES = { titik: 'titik', area: 'area', jalur: 'jalur', jalan: 'jalan', sekolah: 'sekolah_analisis', halte: 'titik' };
+const FILES = { titik: 'titik', area: 'area', jalur: 'jalur', jalan: 'jalan', sekolah: 'sekolah_analisis', halte: 'titik', kecamatan: 'kecamatan' };
 async function file(name) {
   if (!cache.has(name)) cache.set(name, getJson(`/data/${name}.geojson`).catch((e) => { cache.delete(name); throw e; }));
   return cache.get(name);
@@ -60,8 +60,8 @@ export async function getLayer(name, params = {}) {
 }
 
 async function bundle() {
-  const [titik, area, jalur, sekolah, jalan] = await Promise.all(['titik', 'area', 'jalur', 'sekolah_analisis', 'jalan'].map(file));
-  return { titik, area, jalur, jalan, sekolah, halte: filterFC(titik, { kategori: 'halte' }),
+  const [titik, area, jalur, sekolah, jalan, kecamatan] = await Promise.all(['titik', 'area', 'jalur', 'sekolah_analisis', 'jalan', 'kecamatan'].map(file));
+  return { titik, area, jalur, jalan, sekolah, kecamatan, halte: filterFC(titik, { kategori: 'halte' }),
     garis: { type: 'FeatureCollection', features: [...jalur.features, ...jalan.features] } };
 }
 
@@ -70,11 +70,13 @@ export async function getAnalysis(type, params = {}) {
   if (viaApi) return { data: viaApi, sumber: 'database' };
   const [d, local] = await Promise.all([bundle(), muatLocal()]);
   const r = Number(params.radius) || 500;
+  const geom = params.geom !== 0 && params.geom !== '0';
   const out = {
     buffer: () => local.buffer(d.sekolah, d.halte, r),
     recommend: () => local.recommend(d.sekolah, d.halte, d.garis, r),
     nearest: () => local.nearest(d.sekolah, d.halte, Number(params.lon), Number(params.lat), r),
     overlay: () => local.overlay(d.area, d.titik),
+    zona: () => local.zona(d.sekolah, d.halte, d.kecamatan, r, { geom }),
   }[type];
   if (!out) throw new Error(`Jenis analisis tidak dikenal: ${type}`);
   return { data: out(), sumber: 'cadangan' };
