@@ -74,8 +74,6 @@ main#isi { overflow-x: clip; }
 .fitur li { padding-left: 22px; position: relative; color: var(--text); }
 .fitur li::before { content: ''; position: absolute; left: 0; top: 8px; width: 9px; height: 9px; border-radius: 3px; background: var(--accent); }
 .fitur b { color: var(--ink); display: block; margin-bottom: 2px; }
-<<<<<<< HEAD
-=======
 .fasilitas-info p { color: var(--text); }
 .fasilitas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-3); }
 .fasilitas-kartu { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-2); padding: var(--s-4); }
@@ -87,7 +85,6 @@ main#isi { overflow-x: clip; }
 .galeri img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--surface-2); }
 .galeri figcaption { padding: 10px 12px 12px; font-size: 13px; color: var(--muted); line-height: 1.4; }
 .galeri figcaption b { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 2px; }
->>>>>>> 0ca736c (Fix Bug and Add some feature)
 .sumber { margin: 0; display: grid; grid-template-columns: 170px 1fr; gap: var(--s-4) var(--s-5); }
 .sumber dt { font-weight: 800; color: var(--ink); }
 .sumber dd { margin: 0; color: var(--text); }
@@ -103,12 +100,8 @@ main#isi { overflow-x: clip; }
 @media (max-width: 860px) {
   .bagian, .sebaran .judul-bagian { grid-template-columns: 1fr; padding-top: var(--s-7); }
   .sebaran .judul-bagian { padding-top: 0; }
-<<<<<<< HEAD
-  .langkah, .fitur { grid-template-columns: 1fr; }
-=======
   .langkah, .fitur, .fasilitas-grid { grid-template-columns: 1fr; }
   .galeri { grid-template-columns: repeat(2, minmax(0, 1fr)); }
->>>>>>> 0ca736c (Fix Bug and Add some feature)
   .sumber { grid-template-columns: 1fr; gap: 2px var(--s-4); }
   .sumber dd { margin-bottom: var(--s-3); }
 }
